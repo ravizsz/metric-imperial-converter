@@ -42,27 +42,22 @@ module.exports = function (app) {
 
     const returnUnit = convertHandler.getReturnUnit(initUnit);
 
-    const rawReturnNum = convertHandler.convert(
-      initNum,
-      initUnit
-    );
-
     const returnNum =
-      Math.round(rawReturnNum * 100000) / 100000;
-
-    const string = convertHandler.getString(
-      initNum,
-      initUnit,
-      returnNum,
-      returnUnit
-    );
+      Math.round(
+        convertHandler.convert(initNum, initUnit) * 100000
+      ) / 100000;
 
     res.json({
       initNum: initNum,
       initUnit: initUnit,
       returnNum: returnNum,
       returnUnit: returnUnit,
-      string: string
+      string: convertHandler.getString(
+        initNum,
+        initUnit,
+        returnNum,
+        returnUnit
+      )
     });
   });
 };

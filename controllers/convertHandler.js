@@ -1,41 +1,50 @@
 function ConvertHandler() {
 
   this.getNum = function(input) {
-    const num = input.match(/^[\d.\/]+/);
-
-    if (!num) {
+    if (!input) {
       return 1;
     }
 
-    const value = num[0];
+    // If there is no numeric portion, default to 1.
+    if (/^[a-z]+$/i.test(input)) {
+      return 1;
+    }
 
-    if ((value.match(/\//g) || []).length > 1) {
+    // Extract everything before the first letter.
+    const numberPart = input.match(/^[^a-z]*/i)[0];
+
+    // A valid number is:
+    // 10
+    // 10.5
+    // 1/2
+    // 2.5/6
+    // .5
+    // .5/.25
+    const validNumber =
+      /^(?:\d+(?:\.\d+)?|\.\d+)(?:\/(?:\d+(?:\.\d+)?|\.\d+))?$/.test(numberPart);
+
+    if (!validNumber) {
       return 'invalid number';
     }
 
-    if (value.includes('/')) {
-      const parts = value.split('/');
+    if (numberPart.includes('/')) {
+      const parts = numberPart.split('/');
       const numerator = parseFloat(parts[0]);
       const denominator = parseFloat(parts[1]);
 
-      if (
-        isNaN(numerator) ||
-        isNaN(denominator) ||
-        denominator === 0
-      ) {
+      if (denominator === 0) {
         return 'invalid number';
       }
 
       return numerator / denominator;
     }
 
-    const result = parseFloat(value);
-
-    return isNaN(result) ? 'invalid number' : result;
+    return parseFloat(numberPart);
   };
 
+
   this.getUnit = function(input) {
-    const match = input.match(/[a-zA-Z]+$/);
+    const match = input.match(/[a-z]+$/i);
 
     if (!match) {
       return 'invalid unit';
@@ -43,12 +52,13 @@ function ConvertHandler() {
 
     const unit = match[0].toLowerCase();
 
-    if (['gal', 'l', 'mi', 'km', 'lbs', 'kg'].includes(unit)) {
-      return unit === 'l' ? 'L' : unit;
+    if (!['gal', 'l', 'mi', 'km', 'lbs', 'kg'].includes(unit)) {
+      return 'invalid unit';
     }
 
-    return 'invalid unit';
+    return unit === 'l' ? 'L' : unit;
   };
+
 
   this.getReturnUnit = function(initUnit) {
     const units = {
@@ -63,6 +73,7 @@ function ConvertHandler() {
     return units[initUnit];
   };
 
+
   this.spellOutUnit = function(unit) {
     const units = {
       gal: 'gallons',
@@ -75,6 +86,7 @@ function ConvertHandler() {
 
     return units[unit];
   };
+
 
   this.convert = function(initNum, initUnit) {
     const conversions = {
@@ -89,12 +101,8 @@ function ConvertHandler() {
     return initNum * conversions[initUnit];
   };
 
-  this.getString = function(
-    initNum,
-    initUnit,
-    returnNum,
-    returnUnit
-  ) {
+
+  this.getString = function(initNum, initUnit, returnNum, returnUnit) {
     return `${initNum} ${this.spellOutUnit(initUnit)} converts to ${returnNum} ${this.spellOutUnit(returnUnit)}`;
   };
 }
