@@ -1,11 +1,10 @@
-'use strict';
-
-const assert = require('assert');
-const server = require('../server');
 const chai = require('chai');
+const assert = chai.assert;
 const chaiHttp = require('chai-http');
 
 chai.use(chaiHttp);
+
+const server = require('../server');
 
 suite('Functional Tests', function () {
 
@@ -14,11 +13,11 @@ suite('Functional Tests', function () {
       .get('/api/convert')
       .query({ input: '10L' })
       .end(function (err, res) {
-        assert.strictEqual(res.status, 200);
-        assert.strictEqual(res.body.initNum, 10);
-        assert.strictEqual(res.body.initUnit, 'L');
-        assert.strictEqual(res.body.returnNum, 2.64172);
-        assert.strictEqual(res.body.returnUnit, 'gal');
+        assert.equal(res.status, 200);
+        assert.equal(res.body.initNum, 10);
+        assert.equal(res.body.initUnit, 'L');
+        assert.equal(res.body.returnNum, 2.64172);
+        assert.equal(res.body.returnUnit, 'gal');
         done();
       });
   });
@@ -28,7 +27,8 @@ suite('Functional Tests', function () {
       .get('/api/convert')
       .query({ input: '32g' })
       .end(function (err, res) {
-        assert.strictEqual(res.body.error, 'invalid unit');
+        assert.equal(res.status, 200);
+        assert.equal(res.body.error, 'invalid unit');
         done();
       });
   });
@@ -38,17 +38,19 @@ suite('Functional Tests', function () {
       .get('/api/convert')
       .query({ input: '3/7.2/4kg' })
       .end(function (err, res) {
-        assert.strictEqual(res.body.error, 'invalid number');
+        assert.equal(res.status, 200);
+        assert.equal(res.body.error, 'invalid number');
         done();
       });
   });
 
-  test('Convert an invalid number AND unit.', function (done) {
+  test('Convert an invalid number AND unit such as 3/7.2/4kilomegagram.', function (done) {
     chai.request(server)
       .get('/api/convert')
       .query({ input: '3/7.2/4kilomegagram' })
       .end(function (err, res) {
-        assert.strictEqual(
+        assert.equal(res.status, 200);
+        assert.equal(
           res.body.error,
           'invalid number and unit'
         );
@@ -61,10 +63,11 @@ suite('Functional Tests', function () {
       .get('/api/convert')
       .query({ input: 'kg' })
       .end(function (err, res) {
-        assert.strictEqual(res.body.initNum, 1);
-        assert.strictEqual(res.body.initUnit, 'kg');
-        assert.strictEqual(res.body.returnNum, 2.20462);
-        assert.strictEqual(res.body.returnUnit, 'lbs');
+        assert.equal(res.status, 200);
+        assert.equal(res.body.initNum, 1);
+        assert.equal(res.body.initUnit, 'kg');
+        assert.equal(res.body.returnNum, 2.20462);
+        assert.equal(res.body.returnUnit, 'lbs');
         done();
       });
   });
