@@ -1,67 +1,65 @@
 function ConvertHandler() {
 
   this.getNum = function(input) {
-    if (!input) {
+
+    // Find where the unit begins
+    let unitIndex = input.search(/[a-zA-Z]/);
+
+    // No number supplied
+    if (unitIndex === 0) {
       return 1;
     }
 
-    const firstLetter = input.search(/[a-zA-Z]/);
-
-    if (firstLetter === 0) {
-      return 1;
-    }
-
-    if (firstLetter === -1) {
+    // No letters at all
+    if (unitIndex === -1) {
       return 'invalid number';
     }
 
-    const numberPart = input.substring(0, firstLetter);
+    let numString = input.substring(0, unitIndex);
 
-    // More than one slash is invalid
-    if ((numberPart.match(/\//g) || []).length > 1) {
+    // More than one slash = invalid number
+    if ((numString.match(/\//g) || []).length > 1) {
       return 'invalid number';
     }
 
-    // Fraction or decimal/fraction
-    if (numberPart.includes('/')) {
-      const parts = numberPart.split('/');
+    // Fraction
+    if (numString.includes('/')) {
+      let fraction = numString.split('/');
 
       if (
-        parts.length !== 2 ||
-        parts[0] === '' ||
-        parts[1] === '' ||
-        isNaN(parts[0]) ||
-        isNaN(parts[1]) ||
-        Number(parts[1]) === 0
+        fraction.length !== 2 ||
+        fraction[0] === '' ||
+        fraction[1] === '' ||
+        isNaN(fraction[0]) ||
+        isNaN(fraction[1]) ||
+        Number(fraction[1]) === 0
       ) {
         return 'invalid number';
       }
 
-      return Number(parts[0]) / Number(parts[1]);
+      return Number(fraction[0]) / Number(fraction[1]);
     }
 
-    const number = Number(numberPart);
+    // Normal number / decimal
+    let num = Number(numString);
 
-    if (isNaN(number)) {
+    if (isNaN(num)) {
       return 'invalid number';
     }
 
-    return number;
+    return num;
   };
 
 
   this.getUnit = function(input) {
-    if (!input) {
+
+    let unitIndex = input.search(/[a-zA-Z]/);
+
+    if (unitIndex === -1) {
       return 'invalid unit';
     }
 
-    const firstLetter = input.search(/[a-zA-Z]/);
-
-    if (firstLetter === -1) {
-      return 'invalid unit';
-    }
-
-    const unit = input.substring(firstLetter).toLowerCase();
+    let unit = input.substring(unitIndex).toLowerCase();
 
     const validUnits = ['gal', 'l', 'mi', 'km', 'lbs', 'kg'];
 
@@ -74,6 +72,7 @@ function ConvertHandler() {
 
 
   this.getReturnUnit = function(initUnit) {
+
     const units = {
       gal: 'L',
       L: 'gal',
@@ -88,6 +87,7 @@ function ConvertHandler() {
 
 
   this.spellOutUnit = function(unit) {
+
     const units = {
       gal: 'gallons',
       L: 'liters',
@@ -102,6 +102,7 @@ function ConvertHandler() {
 
 
   this.convert = function(initNum, initUnit) {
+
     const conversions = {
       gal: 3.78541,
       L: 1 / 3.78541,
@@ -116,6 +117,7 @@ function ConvertHandler() {
 
 
   this.getString = function(initNum, initUnit, returnNum, returnUnit) {
+
     return `${initNum} ${this.spellOutUnit(initUnit)} converts to ${returnNum} ${this.spellOutUnit(returnUnit)}`;
   };
 

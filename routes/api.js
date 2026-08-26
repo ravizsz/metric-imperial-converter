@@ -8,17 +8,12 @@ module.exports = function (app) {
 
   app.get('/api/convert', function (req, res) {
 
-    const input = req.query.input;
-
-    if (!input) {
-      return res.json({
-        error: 'invalid number and unit'
-      });
-    }
+    const input = req.query.input || '';
 
     const initNum = convertHandler.getNum(input);
     const initUnit = convertHandler.getUnit(input);
 
+    // Both invalid
     if (
       initNum === 'invalid number' &&
       initUnit === 'invalid unit'
@@ -28,12 +23,14 @@ module.exports = function (app) {
       });
     }
 
+    // Only number invalid
     if (initNum === 'invalid number') {
       return res.json({
         error: 'invalid number'
       });
     }
 
+    // Only unit invalid
     if (initUnit === 'invalid unit') {
       return res.json({
         error: 'invalid unit'
@@ -42,9 +39,10 @@ module.exports = function (app) {
 
     const returnUnit = convertHandler.getReturnUnit(initUnit);
 
-    const returnNum = Math.round(
-      convertHandler.convert(initNum, initUnit) * 100000
-    ) / 100000;
+    const returnNum =
+      Math.round(
+        convertHandler.convert(initNum, initUnit) * 100000
+      ) / 100000;
 
     const string = convertHandler.getString(
       initNum,
@@ -54,11 +52,11 @@ module.exports = function (app) {
     );
 
     res.json({
-      initNum,
-      initUnit,
-      returnNum,
-      returnUnit,
-      string
+      initNum: initNum,
+      initUnit: initUnit,
+      returnNum: returnNum,
+      returnUnit: returnUnit,
+      string: string
     });
   });
 };
