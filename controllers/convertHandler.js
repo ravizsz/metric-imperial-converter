@@ -5,54 +5,67 @@ function ConvertHandler() {
       return 1;
     }
 
-    // If there is no numeric portion, default to 1.
-    if (/^[a-z]+$/i.test(input)) {
+    const firstLetter = input.search(/[a-zA-Z]/);
+
+    if (firstLetter === 0) {
       return 1;
     }
 
-    // Extract everything before the first letter.
-    const numberPart = input.match(/^[^a-z]*/i)[0];
-
-    // A valid number is:
-    // 10
-    // 10.5
-    // 1/2
-    // 2.5/6
-    // .5
-    // .5/.25
-    const validNumber =
-      /^(?:\d+(?:\.\d+)?|\.\d+)(?:\/(?:\d+(?:\.\d+)?|\.\d+))?$/.test(numberPart);
-
-    if (!validNumber) {
+    if (firstLetter === -1) {
       return 'invalid number';
     }
 
+    const numberPart = input.substring(0, firstLetter);
+
+    // More than one slash is invalid
+    if ((numberPart.match(/\//g) || []).length > 1) {
+      return 'invalid number';
+    }
+
+    // Fraction or decimal/fraction
     if (numberPart.includes('/')) {
       const parts = numberPart.split('/');
-      const numerator = parseFloat(parts[0]);
-      const denominator = parseFloat(parts[1]);
 
-      if (denominator === 0) {
+      if (
+        parts.length !== 2 ||
+        parts[0] === '' ||
+        parts[1] === '' ||
+        isNaN(parts[0]) ||
+        isNaN(parts[1]) ||
+        Number(parts[1]) === 0
+      ) {
         return 'invalid number';
       }
 
-      return numerator / denominator;
+      return Number(parts[0]) / Number(parts[1]);
     }
 
-    return parseFloat(numberPart);
+    const number = Number(numberPart);
+
+    if (isNaN(number)) {
+      return 'invalid number';
+    }
+
+    return number;
   };
 
 
   this.getUnit = function(input) {
-    const match = input.match(/[a-z]+$/i);
-
-    if (!match) {
+    if (!input) {
       return 'invalid unit';
     }
 
-    const unit = match[0].toLowerCase();
+    const firstLetter = input.search(/[a-zA-Z]/);
 
-    if (!['gal', 'l', 'mi', 'km', 'lbs', 'kg'].includes(unit)) {
+    if (firstLetter === -1) {
+      return 'invalid unit';
+    }
+
+    const unit = input.substring(firstLetter).toLowerCase();
+
+    const validUnits = ['gal', 'l', 'mi', 'km', 'lbs', 'kg'];
+
+    if (!validUnits.includes(unit)) {
       return 'invalid unit';
     }
 
@@ -105,6 +118,7 @@ function ConvertHandler() {
   this.getString = function(initNum, initUnit, returnNum, returnUnit) {
     return `${initNum} ${this.spellOutUnit(initUnit)} converts to ${returnNum} ${this.spellOutUnit(returnUnit)}`;
   };
+
 }
 
 module.exports = ConvertHandler;

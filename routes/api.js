@@ -19,22 +19,22 @@ module.exports = function (app) {
     const initNum = convertHandler.getNum(input);
     const initUnit = convertHandler.getUnit(input);
 
-    const numberInvalid = initNum === 'invalid number';
-    const unitInvalid = initUnit === 'invalid unit';
-
-    if (numberInvalid && unitInvalid) {
+    if (
+      initNum === 'invalid number' &&
+      initUnit === 'invalid unit'
+    ) {
       return res.json({
         error: 'invalid number and unit'
       });
     }
 
-    if (numberInvalid) {
+    if (initNum === 'invalid number') {
       return res.json({
         error: 'invalid number'
       });
     }
 
-    if (unitInvalid) {
+    if (initUnit === 'invalid unit') {
       return res.json({
         error: 'invalid unit'
       });
@@ -42,22 +42,23 @@ module.exports = function (app) {
 
     const returnUnit = convertHandler.getReturnUnit(initUnit);
 
-    const returnNum =
-      Math.round(
-        convertHandler.convert(initNum, initUnit) * 100000
-      ) / 100000;
+    const returnNum = Math.round(
+      convertHandler.convert(initNum, initUnit) * 100000
+    ) / 100000;
+
+    const string = convertHandler.getString(
+      initNum,
+      initUnit,
+      returnNum,
+      returnUnit
+    );
 
     res.json({
-      initNum: initNum,
-      initUnit: initUnit,
-      returnNum: returnNum,
-      returnUnit: returnUnit,
-      string: convertHandler.getString(
-        initNum,
-        initUnit,
-        returnNum,
-        returnUnit
-      )
+      initNum,
+      initUnit,
+      returnNum,
+      returnUnit,
+      string
     });
   });
 };
